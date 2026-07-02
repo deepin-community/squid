@@ -1,0 +1,27 @@
+Author: Amos Jeffries <amosjeffries@squid-cache.org>
+Last-Update: 2023-07-08
+Subject: Check mishandles cases where the listening port hostname does not match the request-target hostname.
+Forwarded: not-needed
+Index: pkg-squid/src/internal.cc
+===================================================================
+--- pkg-squid.orig/src/internal.cc	2024-07-18 15:47:23.829001387 +0200
++++ pkg-squid/src/internal.cc	2024-07-18 15:47:23.829001387 +0200
+@@ -162,6 +162,8 @@
+     return host;
+ }
+ 
++// XXX: This check mishandles cases where the listening port hostname
++//      does not match the request-target hostname.
+ int
+ internalHostnameIs(const char *arg)
+ {
+@@ -174,6 +176,9 @@
+         if (0 == strcmp(arg, w->key))
+             return 1;
+ 
++    if (0 == strcmp(arg, "localhost"))
++        return 1;
++
+     return 0;
+ }
+ 
